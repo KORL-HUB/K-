@@ -1,0 +1,307 @@
+
+-- K® HUB | VESPER EDITION
+-- ONE FILE | DARK BLUE
+-- GUI TEMPLATE
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local pg = player:WaitForChild("PlayerGui")
+
+local old = pg:FindFirstChild("KHub")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "KHub"
+gui.ResetOnSpawn = false
+gui.Parent = pg
+
+local BLUE = Color3.fromRGB(16,28,53)
+local PANEL = Color3.fromRGB(25,43,75)
+local ACCENT = Color3.fromRGB(55,125,220)
+local WHITE = Color3.fromRGB(240,245,255)
+
+local function round(obj,r)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0,r)
+    c.Parent = obj
+end
+
+local function drag(obj)
+    local dragging, start, origin
+
+    obj.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            start = input.Position
+            origin = obj.Position
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch) then
+            local d = input.Position - start
+            obj.Position = UDim2.new(
+                origin.X.Scale,origin.X.Offset+d.X,
+                origin.Y.Scale,origin.Y.Offset+d.Y
+            )
+        end
+    end)
+
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+-- WINDOW
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(310,390)
+main.Position = UDim2.new(.5,-155,.5,-195)
+main.BackgroundColor3 = BLUE
+main.Parent = gui
+round(main,14)
+drag(main)
+
+-- HEADER
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,-90,0,42)
+title.Position = UDim2.fromOffset(12,3)
+title.BackgroundTransparency = 1
+title.Text = "K® HUB"
+title.TextColor3 = WHITE
+title.TextSize = 21
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = main
+
+local vesper = Instance.new("TextLabel")
+vesper.Size = UDim2.fromOffset(60,22)
+vesper.Position = UDim2.new(1,-70,0,10)
+vesper.BackgroundTransparency = 1
+vesper.Text = "VESPER"
+vesper.TextColor3 = Color3.fromRGB(130,155,190)
+vesper.TextSize = 10
+vesper.Font = Enum.Font.GothamBold
+vesper.Parent = main
+
+-- CLOSE BUTTON
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(25,25)
+close.Position = UDim2.new(1,-30,0,42)
+close.BackgroundColor3 = PANEL
+close.Text = "×"
+close.TextColor3 = WHITE
+close.Parent = main
+round(close,7)
+
+-- FLOATING K®
+local floating = Instance.new("TextButton")
+floating.Size = UDim2.fromOffset(52,52)
+floating.Position = UDim2.new(0,20,.5,0)
+floating.BackgroundColor3 = ACCENT
+floating.Text = "K®"
+floating.TextColor3 = WHITE
+floating.TextSize = 18
+floating.Font = Enum.Font.GothamBold
+floating.Parent = gui
+round(floating,16)
+drag(floating)
+
+floating.Activated:Connect(function()
+    main.Visible = not main.Visible
+end)
+
+close.Activated:Connect(function()
+    main.Visible = false
+end)
+
+-- TABS
+local tabs = Instance.new("Frame")
+tabs.Size = UDim2.new(1,-20,0,38)
+tabs.Position = UDim2.fromOffset(10,50)
+tabs.BackgroundTransparency = 1
+tabs.Parent = main
+
+local tabLayout = Instance.new("UIListLayout")
+tabLayout.FillDirection = Enum.FillDirection.Horizontal
+tabLayout.Padding = UDim.new(0,6)
+tabLayout.Parent = tabs
+
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1,-20,1,-105)
+content.Position = UDim2.fromOffset(10,95)
+content.BackgroundTransparency = 1
+content.Parent = main
+
+local pages = {}
+local tabButtons = {}
+
+for _,name in ipairs({"MAIN","TELEPORT","PLAYER"}) do
+
+    local tab = Instance.new("TextButton")
+    tab.Size = UDim2.new(1/3,-5,1,0)
+    tab.BackgroundColor3 = PANEL
+    tab.Text = name
+    tab.TextColor3 = WHITE
+    tab.Font = Enum.Font.GothamBold
+    tab.TextSize = 10
+    tab.Parent = tabs
+    round(tab,8)
+
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.fromScale(1,1)
+    page.BackgroundTransparency = 1
+    page.ScrollBarThickness = 3
+    page.Visible = false
+    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.CanvasSize = UDim2.new()
+    page.Parent = content
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0,8)
+    layout.Parent = page
+
+    pages[name] = page
+    tabButtons[name] = tab
+
+    tab.Activated:Connect(function()
+        for n,p in pairs(pages) do
+            p.Visible = n == name
+            tabButtons[n].BackgroundColor3 =
+                n == name and ACCENT or PANEL
+        end
+    end)
+end
+
+-- SWITCH ROW
+local function addRow(page,label)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1,-4,0,42)
+    row.BackgroundColor3 = PANEL
+    row.Parent = page
+    round(row,9)
+
+    local txt = Instance.new("TextLabel")
+    txt.Size = UDim2.new(1,-65,1,0)
+    txt.Position = UDim2.fromOffset(12,0)
+    txt.BackgroundTransparency = 1
+    txt.Text = label
+    txt.TextColor3 = WHITE
+    txt.Font = Enum.Font.GothamSemibold
+    txt.TextSize = 12
+    txt.TextXAlignment = Enum.TextXAlignment.Left
+    txt.Parent = row
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.fromOffset(42,22)
+    btn.Position = UDim2.new(1,-52,.5,-11)
+    btn.BackgroundColor3 = Color3.fromRGB(65,75,95)
+    btn.Text = ""
+    btn.Parent = row
+    round(btn,15)
+
+    local dot = Instance.new("Frame")
+    dot.Size = UDim2.fromOffset(16,16)
+    dot.Position = UDim2.fromOffset(3,3)
+    dot.BackgroundColor3 = WHITE
+    dot.Parent = btn
+    round(dot,10)
+
+    local state = false
+    btn.Activated:Connect(function()
+        state = not state
+        btn.BackgroundColor3 = state and ACCENT
+            or Color3.fromRGB(65,75,95)
+
+        dot.Position = state
+            and UDim2.new(1,-19,0,3)
+            or UDim2.fromOffset(3,3)
+    end)
+end
+
+-- LOCATION BUTTONS
+local locations = {
+    {"CELL", Vector3.new(
+        45.607330322265625,
+        9.299997329711914,
+        23.864530563354492
+    )},
+
+    {"SHOP", Vector3.new(
+        -36.59221649169922,
+        9.299997329711914,
+        -11.778809547424316
+    )},
+
+    {"POLICE ROOM", Vector3.new(
+        90.98802947998047,
+        9.299997329711914,
+        -117.22967529296875
+    )},
+
+    {"DRILL ROOM", Vector3.new(
+        -106.51923370361328,
+        9.299997329711914,
+        99.06945037841797
+    )},
+
+    {"KITCHEN", Vector3.new(
+        -72.76232147216797,
+        9.299997329711914,
+        -104.18042755126953
+    )},
+
+    {"LIBRARY", Vector3.new(
+        26.92789077758789,
+        9.299997329711914,
+        -92.88041687011719
+    )},
+
+    {"YARD", Vector3.new(
+        111.25834655761719,
+        9.299997329711914,
+        -56.833133697509766
+    )},
+
+    {"DIG SITE", Vector3.new(
+        57.177207946777344,
+        -4.700001239776611,
+        26.33807373046875
+    )}
+}
+
+-- MAIN
+addRow(pages.MAIN,"ONETAP")
+addRow(pages.MAIN,"ESP PLAYER")
+addRow(pages.MAIN,"ESP CASH")
+
+-- TELEPORT
+for _,location in ipairs(locations) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1,-4,0,40)
+    btn.BackgroundColor3 = PANEL
+    btn.Text = location[1] .. "     GO"
+    btn.TextColor3 = WHITE
+    btn.TextSize = 12
+    btn.Font = Enum.Font.GothamSemibold
+    btn.Parent = pages.TELEPORT
+    round(btn,9)
+end
+
+-- PLAYER
+addRow(pages.PLAYER,"FLY")
+addRow(pages.PLAYER,"SPEED 50")
+addRow(pages.PLAYER,"NOCLIP")
+addRow(pages.PLAYER,"UNLI JUMP")
+
+-- DEFAULT TAB
+pages.MAIN.Visible = true
+tabButtons.MAIN.BackgroundColor3 = ACCENT
+
+print("K® HUB VESPER loaded!")
